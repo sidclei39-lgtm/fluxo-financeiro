@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { LeadCard } from './components/LeadCard';
-import { Lead, LeadStatus, Interaction, STATUS_COLORS, STATUS_LABELS, LeadObjective, OBJECTIVE_LABELS, DailyStats } from './types';
+import { Auth } from './components/Auth';
+import { User, Lead, LeadStatus, Interaction, STATUS_COLORS, STATUS_LABELS, LeadObjective, OBJECTIVE_LABELS, DailyStats } from './types';
 import { PlusCircle, Search, RefreshCw, CheckCircle, ArrowUpDown, TrendingUp, Clock, Table, Instagram, Phone, Scale, Dumbbell, Apple, Salad, Clapperboard, Video, Image as ImageIcon, Award, BarChart2, Calendar, Workflow, ArrowRight } from 'lucide-react';
 
 const STORAGE_KEY = 'fluxo_cremoso_leads_v1';
@@ -23,6 +24,7 @@ const addDays = (dateStr: string, days: number): string => {
 };
 
 function App() {
+  const [user, setUser] = useState<User | null>(null);
   const [currentView, setCurrentView] = useState<'radar' | 'prospect' | 'table' | 'content' | 'results' | 'flowchart'>('radar');
   const [leads, setLeads] = useState<Lead[]>([]);
   const [dailyActions, setDailyActions] = useState<number>(0);
@@ -54,6 +56,11 @@ function App() {
     const savedDaily = localStorage.getItem(DAILY_TRACKER_KEY);
     const savedContent = localStorage.getItem(CONTENT_TRACKER_KEY);
     const savedHistory = localStorage.getItem(HISTORY_KEY);
+    const savedUser = localStorage.getItem('fluxo_current_user');
+
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
     
     if (savedLeads) {
       const parsedLeads = JSON.parse(savedLeads);
@@ -137,6 +144,16 @@ function App() {
       return newHistory;
     });
   }, [dailyActions, contentMetrics]);
+
+  const handleLogin = (u: User) => {
+    setUser(u);
+    localStorage.setItem('fluxo_current_user', JSON.stringify(u));
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('fluxo_current_user');
+  };
 
   const incrementDailyAction = () => {
     setDailyActions(prev => prev + 1);
@@ -394,6 +411,10 @@ function App() {
     );
   };
 
+  if (!user) {
+    return <Auth onLogin={handleLogin} />;
+  }
+
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-slate-50">
       <Sidebar 
@@ -403,6 +424,8 @@ function App() {
         dailyGoal={12}
         totalGoalValue={5000}
         currentValue={leads.filter(l => l.status === LeadStatus.CONVERSING).length * 150} 
+        userName={user.name}
+        onLogout={handleLogout}
       />
 
       <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">

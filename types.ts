@@ -1,3 +1,10 @@
+export interface User {
+  id: string;
+  username: string;
+  password?: string; // Only for local storage simulation
+  name: string;
+}
+
 export enum LeadStatus {
   INPUT = 'INPUT',           // Stage 0: Pergunta Pretexto Efetuada
   VACUUM_1 = 'VACUUM_1',     // Stage 1: Vácuo 1 (3 dias depois)
